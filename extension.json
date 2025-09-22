@@ -1,0 +1,29 @@
+{
+	"name": "Extension Template",
+	"version": "1.0.0",
+	"author": [
+		"wiki.gg development",
+		"CREDIT YOURSELF HERE"
+	],
+	"url": "https://wiki.gg",
+	"descriptionmsg": "extwggtemplate-desc",
+	"license-name": "Proprietary",
+	"type": "other",
+	"requires": {
+		"MediaWiki": ">= 1.43.0",
+		"platform": {
+			"php": ">= 8.1"
+		}
+	},
+	"MessagesDirs": {
+		"ExtensionTemplate": [
+			"i18n"
+		]
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\ExtensionTemplate\\": "src/"
+	},
+	"config_prefix": "wgExtensionTemplate",
+	"config": {},
+	"manifest_version": 2
+}
