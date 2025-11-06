@@ -1,14 +1,15 @@
 {
-	"name": "Extension Template",
-	"version": "1.0.0",
+	"name": "TableChecklists",
+	"version": "1.4.2",
 	"author": [
-		"wiki.gg development",
-		"CREDIT YOURSELF HERE"
+		"wiki.gg development team",
+		"Rail01",
+		"alex4401 <alex@wiki.gg>"
 	],
 	"url": "https://wiki.gg",
-	"descriptionmsg": "extwggtemplate-desc",
+	"descriptionmsg": "exttcp-desc",
 	"license-name": "Proprietary",
-	"type": "other",
+	"type": "parserhook",
 	"requires": {
 		"MediaWiki": ">= 1.43.0",
 		"platform": {
@@ -16,14 +17,50 @@
 		}
 	},
 	"MessagesDirs": {
-		"ExtensionTemplate": [
+		"TableChecklists": [
 			"i18n"
 		]
 	},
-	"AutoloadNamespaces": {
-		"MediaWiki\\Extension\\ExtensionTemplate\\": "src/"
+	"ResourceFileModulePaths": {
+		"localBasePath": "modules",
+		"remoteExtPath": "TableChecklists/modules"
 	},
-	"config_prefix": "wgExtensionTemplate",
-	"config": {},
+	"ResourceModules": {
+		"ext.tcp": {
+			"localBasePath": "TableChecklists/ext.tcp",
+			"remoteExtPath": "TableChecklists/modules/ext.tcp",
+			"dependencies": [
+				"jquery",
+				"mediawiki.util"
+			],
+			"packageFiles": [
+				"ext.tcp/main.js"
+			]
+		},
+		"ext.tcp.styles": {
+			"localBasePath": "TableChecklists/ext.tcp.styles",
+			"remoteExtPath": "TableChecklists/modules/ext.tcp.styles",
+			"styles": [
+				"main.less"
+			]
+		}
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\TableChecklists\\": "src/"
+	},
+	"HookHandlers": {
+		"contentTransform": {
+			"class": "MediaWiki\\Extension\\TableChecklists\\Handlers\\ContentTransformHandler"
+		}
+	},
+	"Hooks": {
+		"WggContentParserOutputHtmlTransform": "contentTransform"
+	},
+	"config_prefix": "wgTcp",
+	"config": {
+		"WggUseOptimisedSsrPath": {
+			"value": true
+		}
+	},
 	"manifest_version": 2
 }
