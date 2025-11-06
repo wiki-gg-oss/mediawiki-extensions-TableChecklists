@@ -168,15 +168,7 @@ const tableChecklist = {
             } );
 
             // Apply data saved in browser storage to tables found on page
-            if ( tableData !== null && tableData[ index ] ) {
-                let clickEvent = new MouseEvent( 'click', {
-                    view: window,
-                    bubbles: true,
-                    cancelable: false
-                } );
-
-                checklistBox.dispatchEvent( clickEvent );
-            }
+            checklistBox.checked = tableData !== null && tableData[ index ];
         } );
     },
 
