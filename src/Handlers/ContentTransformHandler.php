@@ -1,6 +1,6 @@
 <?php
 
-namespace MediaWiki\Extension\TableChecklists\Internal;
+namespace MediaWiki\Extension\TableChecklists\Handlers;
 
 use MediaWiki\Content\Content;
 use MediaWiki\Content\WikitextContent;
