@@ -1,9 +1,53 @@
 @import 'mediawiki.skin.variables.less';
+@import 'mediawiki.mixins.less';
 
 :root {
+	--tcp-checkbox-border-color: rgba( 205, 238, 216, 0.57 );
+	--tcp-checkbox-background-color: rgba( 25, 159, 70, 0.15 );
+	--tcp-checkbox-border-color--checked: #99e1b1;
+	--tcp-checkbox-background-color--checked: #0c742f;
 	--tcp-selected-row-background-color: #0c742f;
+}
+
+[ data-mw-tcp="item" ] > input {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 1.5em;
+	width: 1.5em;
+	vertical-align: middle;
+	border: 2px solid var( --tcp-checkbox-border-color );
+	border-radius: 3px;
+	background-color: var( --tcp-checkbox-background-color );
+	appearance: none;
+
+	&:hover {
+		border-color: color-mix( in srgb, var( --tcp-checkbox-border-color ),
+			var( --tcp-checkbox-border-color--checked ) 35% );
+		background-color: color-mix( in srgb, var( --tcp-checkbox-background-color ),
+			var( --tcp-checkbox-background-color--checked ) 35% );
+	}
+
+	&:checked {
+		border-color: var( --tcp-checkbox-border-color--checked );
+		background-color: var( --tcp-checkbox-background-color--checked );
+
+		&::before {
+			content: '';
+			display: block;
+			.cdx-mixin-css-icon( @cdx-icon-check, @param-fill-color: #fff, @param-size-icon: 1.25em );
+		}
+
+		&:hover {
+			border-color: color-mix( in srgb, var( --tcp-checkbox-border-color--checked ),
+				var( --tcp-checkbox-border-color ) 90% );
+			background-color: color-mix( in srgb, var( --tcp-checkbox-background-color--checked ),
+				var( --tcp-checkbox-background-color ) 90% );
+		}
+	}
 }
 
 td[ data-mw-tcp="item" ]:has( > input:checked ) {
     background: var( --tcp-selected-row-background-color );
 }
+
