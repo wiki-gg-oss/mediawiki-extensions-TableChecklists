@@ -17,13 +17,6 @@ const tableChecklist = {
         let checkBoxState = checkBox.checked;
 
         tableChecklist.addStorageEntry( tableId, checkBoxId, checkBoxState );
-
-        let checkedRowClass = 'row-checked';
-        if ( checkBoxState === true ) {
-            targetRow.classList.add( checkedRowClass );
-        } else {
-            targetRow.classList.remove( checkedRowClass );
-        }
     },
 
 
@@ -159,7 +152,7 @@ const tableChecklist = {
 
             const checklistBox = checklistColumn.firstElementChild;
             checklistBox.setAttribute( 'data-row-id', index );
-            checklistBox.setAttribute( 'title', 'Check this row of the table' ); // i18n
+            checklistBox.setAttribute( 'title', mw.msg( 'tcp-tickthisrow' ) );
             checklistBox.removeAttribute( 'disabled' );
 
             // TODO: optimise by reusing a callback
