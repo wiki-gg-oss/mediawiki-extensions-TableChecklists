@@ -23,14 +23,67 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
             }
 
 			// Require a custom ID on the table
-			if ( empty( $tableElement->getAttribute( 'id' ) ) ) {
+			$tableId = $tableElement->getAttribute( 'id' );
+			if ( empty( $tableId ) ) {
 				continue;
 			}
 
             $hasTcp = true;
-            $tableElement->setAttribute( 'data-mw-tcp', true );
+            $tableElement->setAttribute( 'data-mw-tcp', 'root' );
 
-			// TODO: implement the rewrite here
+			// Add a new heading cell to the first heading row
+			$headingCell = $dom->createElement( 'th' );
+			$headingCell->setAttribute( 'class', 'ext-tcp-checklist-header' );
+			$headingCell->setAttribute( 'data-mw-tcp', 'header' );
+			$headingCellHeight = 0;
+			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
+				if ( !$tableRow->hasChildNodes() ) {
+					continue;
+				}
+
+				if ( $tableRow->firstElementChild?->tagName !== 'th' ) {
+					break;
+				}
+
+				if ( $headingCellHeight === 0 ) {
+					$tableRow->prepend( $headingCell );
+				}
+
+				$headingCellHeight++;
+			}
+			$headingCell->setAttribute( 'rowspan', (string)$headingCellHeight );
+
+			// Add a checkbox to each content row to avoid layout shift
+			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
+				if ( !$tableRow->hasChildNodes() ) {
+					continue;
+				}
+
+				if ( $tableRow->firstElementChild?->tagName !== 'td' ) {
+					continue;
+				}
+
+				$checkbox = $dom->createElement( 'input' );
+				$checkbox->setAttribute( 'type', 'checkbox' );
+				$checkbox->setAttribute( 'disabled', '' );
+
+				$checkboxCell = $dom->createElement( 'td' );
+				$checkboxCell->setAttribute( 'data-mw-tcp', 'item' );
+				$checkboxCell->appendChild( $checkbox );
+
+				$tableRow->prepend( $checkboxCell );
+			}
+
+			// Add a check-all button
+			if ( !DOMUtils::hasClass( $tableElement, 'trackable--no-button' ) ) {
+				$checkAllButton = $dom->createElement( 'button' );
+				$checkAllButton->setAttribute( 'type', 'button' );
+				$checkAllButton->setAttribute( 'disabled', '' );
+				$checkAllButton->setAttribute( 'data-mw-tcp', 'checkAll' );
+				$checkAllButton->setAttribute( 'data-mw-tcp-for', $tableId );
+				$checkAllButton->textContent = '[PH]Check or uncheck all rows in this table';
+				$tableElement->before( $checkAllButton );
+			}
         }
 
         if ( $hasTcp ) {

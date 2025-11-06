@@ -124,61 +124,27 @@ const tableChecklist = {
 
 
     /**
-     * Temporary function(?)
-     *
-     * This is only to prepare the state of the table that eventually will be provided server-side
-     * That means adding a leftmost column for the feature without any checkboxes
-     */
-    _preloadUI( targetTable ) {
-        let tableId = targetTable.getAttribute( 'id' );
-
-        let headerColumn = document.createElement( 'th' );
-        headerColumn.classList.add( 'tableChecklist_header' );
-        headerColumn.innerHTML = '✅'; // temp
-
-        let massSelectButton = document.createElement( 'button' );
-        massSelectButton.classList.add( 'tableChecklist_checkall' );
-        massSelectButton.setAttribute( 'data-table-id', tableId ); // Not strictly needed but might be useful for identification
-        massSelectButton.innerText = 'Check/uncheck all'; // i18n
-        massSelectButton.setAttribute( 'title', 'Check or uncheck all rows in this table' ); // i18n
-        massSelectButton.addEventListener( 'click', () => {
-            tableChecklist.massSelect( targetTable );
-        } );
-
-        // Sortable tables have a different DOM structure for headers
-        // For non-sortable table, header has to be found first
-        let isSortable = targetTable.classList.contains( 'sortable' );
-        if ( !isSortable ) {
-            let firstRow = targetTable.querySelector( 'tbody tr:first-of-type' );
-            firstRow.prepend( headerColumn );
-        } else {
-        	let headerRow = targetTable.querySelector( 'thead tr' );
-        	let sortableHeaderPresent = setInterval( () => {
-        		if ( !!headerRow ) {
-        			clearInterval( sortableHeaderPresent );
-        			headerRow.prepend( headerColumn );
-        		}
-        	}, 200 );
-        }
-
-        // Mass selection button gets added before the table unless a class disabling it is present
-        if ( !targetTable.classList.contains( 'nobutton' ) ) {
-            targetTable.insertAdjacentElement( 'beforebegin', massSelectButton );
-            //targetTable.parentNode.insertBefore( massSelectButton, targetTable.nextSibling ); // after
-        }
-    },
-
-
-    /**
      * Create necessary UI – add interactive checkboxes in each row
      */
-    addUI( targetTable ) {
+    hydrateUI( targetTable ) {
         let tableBody = targetTable.querySelector( 'tbody' );
         let tableRows = tableBody.querySelectorAll( 'tr' );
         let isSortable = targetTable.classList.contains( 'sortable' );
         let tableId = targetTable.getAttribute( 'id' );
         let tableData = tableChecklist.getTableStorage( tableId );
 
+        // Hydrate check-all button
+        const massSelectButton = targetTable.previousElementSibling;
+        if ( massSelectButton && massSelectButton.getAttribute( 'data-mw-tcp' ) === 'checkAll' ) {
+            massSelectButton.addEventListener( 'click', () => {
+                tableChecklist.massSelect( targetTable );
+            } );
+            massSelectButton.removeAttribute( 'disabled' );
+        }
+
+        // Hydrate table header
+
+        // Hydrate checklist inputs
         tableRows.forEach( ( row, index ) => {
             // For non-sortable tables only (as those don't use `<thead>`)
             // Assume the first row is the header one and skip it
@@ -186,20 +152,20 @@ const tableChecklist = {
                 return;
             }
 
-            let checklistColumn = document.createElement( 'th' );
-            checklistColumn.classList.add( 'tableChecklist_check' );
+            const checklistColumn = row.firstElementChild;
+            if ( !checklistColumn || checklistColumn.getAttribute( 'data-mw-tcp' ) !== 'item' ) {
+                return;
+            }
 
-            let checklistBox = document.createElement( 'input' );
-            checklistBox.setAttribute( 'type', 'checkbox' );
+            const checklistBox = checklistColumn.firstElementChild;
             checklistBox.setAttribute( 'data-row-id', index );
             checklistBox.setAttribute( 'title', 'Check this row of the table' ); // i18n
+            checklistBox.removeAttribute( 'disabled' );
 
+            // TODO: optimise by reusing a callback
             checklistBox.addEventListener( 'change', () => {
                 tableChecklist.check( checklistBox, targetTable, row, index );
             } );
-
-            checklistColumn.appendChild( checklistBox );
-            row.prepend( checklistColumn );
 
             // Apply data saved in browser storage to tables found on page
             if ( tableData !== null && tableData[ index ] ) {
@@ -216,7 +182,7 @@ const tableChecklist = {
 
 
     init( pageContent ) {
-    	let foundTables = pageContent[ 0 ].querySelectorAll( '[ data-mw-tcp ]' );
+    	let foundTables = pageContent[ 0 ].querySelectorAll( '[ data-mw-tcp="root" ]' );
 
         if ( !foundTables ) {
             return;
@@ -231,8 +197,7 @@ const tableChecklist = {
                 return console.error( 'Table Checklist: Found a table without unique identifier. Skipping…' );
             }
 
-            tableChecklist._preloadUI( tableElement );
-            tableChecklist.addUI( tableElement );
+            tableChecklist.hydrateUI( tableElement );
         }
     },
 };
