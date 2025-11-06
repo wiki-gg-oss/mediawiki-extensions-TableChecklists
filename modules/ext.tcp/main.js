@@ -94,7 +94,7 @@ const tableChecklist = {
      * Mass selection and unselection of all tracking checkboxes in a table
      */
     massSelect( targetTable ) {
-        let checkBoxes = Array.from( targetTable.querySelectorAll( '.tableChecklist_check input' ) );
+        let checkBoxes = Array.from( targetTable.querySelectorAll( 'td[ data-mw-tcp="item" ] > input' ) );
 
         let checkStatuses = checkBoxes.map( checkBox => checkBox.checked );
         // Minor optimisation to avoid scanning every single element - search for the first one that contradicts the
