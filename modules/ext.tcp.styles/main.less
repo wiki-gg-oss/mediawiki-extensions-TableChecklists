@@ -1,1 +1,9 @@
 @import 'mediawiki.skin.variables.less';
+
+:root {
+	--tcp-selected-row-background-color: #0c742f;
+}
+
+td[ data-mw-tcp="item" ]:has( > input:checked ) {
+    background: var( --tcp-selected-row-background-color );
+}
