@@ -27,19 +27,20 @@
 	},
 	"ResourceModules": {
 		"ext.tcp": {
-			"localBasePath": "TableChecklists/ext.tcp",
-			"remoteExtPath": "TableChecklists/modules/ext.tcp",
+			"localBasePath": "modules/ext.tcp",
+			"remoteExtPath": "modules/ext.tcp",
 			"dependencies": [
 				"jquery",
-				"mediawiki.util"
+				"mediawiki.util",
+				"mediawiki.storage"
 			],
 			"packageFiles": [
 				"main.js"
 			]
 		},
 		"ext.tcp.styles": {
-			"localBasePath": "TableChecklists/ext.tcp.styles",
-			"remoteExtPath": "TableChecklists/modules/ext.tcp.styles",
+			"localBasePath": "modules/ext.tcp.styles",
+			"remoteExtPath": "modules/ext.tcp.styles",
 			"styles": [
 				"main.less"
 			]

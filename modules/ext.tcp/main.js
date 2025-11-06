@@ -1,22 +1,15 @@
 /**
  * Table Checklist Project Draft
  * @author rail <rail@wiki.gg>
+ * @author alex4401 <alex@wiki.gg>
  */
-mw.loader.using( 'mediawiki.storage', () => {
-	'use strict';
 
-    // Prevent double-loading
-    if ( window.tableChecklistLoaded ) {
-        return;
-    }
-    window.tableChecklistLoaded = true;
 
-    let tableChecklist = {};
-
+const tableChecklist = {
     /**
      * Triggered when the checkbox status is changed
      */
-    tableChecklist.check = ( checkBox, parentTable, targetRow, rowIndex ) => {
+    check( checkBox, parentTable, targetRow, rowIndex ) {
         let tableId = parentTable.getAttribute( 'id' );
         let checkBoxId = checkBox.getAttribute( 'data-row-id' );
         let checkBoxState = checkBox.checked;
@@ -29,13 +22,14 @@ mw.loader.using( 'mediawiki.storage', () => {
         } else {
             targetRow.classList.remove( checkedRowClass );
         }
-    };
+    },
+
 
     /**
      * Get parsed JSON values from localStorage
      */
-    tableChecklist.getTableStorage = tableId => {
-        let storageKey = 'tableChecklist-' + tableId;
+    getTableStorage( tableId ) {
+        let storageKey = `tableChecklist-${tableId}`;
         let rawData = mw.storage.get( storageKey );
 
         // No data is saved in storage
@@ -49,12 +43,13 @@ mw.loader.using( 'mediawiki.storage', () => {
         tableChecklist.setTableStorage( tableId, dataObject );
 
         return dataObject;
-    };
+    },
+
 
     /**
      * Add information about the current state of table row to data in localStorage
      */
-    tableChecklist.addStorageEntry = ( tableId, rowId, rowState ) => {
+    addStorageEntry( tableId, rowId, rowState ) {
         let storageData = tableChecklist.getTableStorage( tableId );
 
         if ( storageData === null ) {
@@ -63,30 +58,32 @@ mw.loader.using( 'mediawiki.storage', () => {
 
         // There is no need to store `false` as a value
         // Only save `true` to preserve localStorage space
-        if ( storageData[rowId] && rowState === false ) {
-            delete storageData[rowId];
+        if ( storageData[ rowId ] && rowState === false ) {
+            delete storageData[ rowId ];
         } else {
-            storageData[rowId] = 1;
+            storageData[ rowId ] = 1;
         }
 
         tableChecklist.setTableStorage( tableId, storageData );
-    };
+    },
+
 
     /**
      * Set stringified JSON data to localStorage with a set expiry time
      */
-    tableChecklist.setTableStorage = ( tableId, data ) => {
+    setTableStorage( tableId, data ) {
         let storageKey = 'tableChecklist-' + tableId;
         let stringifiedData = JSON.stringify( data );
         let storageTTL = 3600 * 24 * 30; // 1 month (in seconds)
 
         mw.storage.set( storageKey, stringifiedData, storageTTL );
-    };
+    },
+
 
     /**
      * Mass selection and unselection of all tracking checkboxes in a table
      */
-    tableChecklist.massSelect = targetTable => {
+    massSelect( targetTable ) {
         let checkBoxes = Array.from( targetTable.querySelectorAll( '.tableChecklist_check input' ) );
 
         let checkStatuses = checkBoxes.map( checkBox => checkBox.checked );
@@ -100,18 +97,19 @@ mw.loader.using( 'mediawiki.storage', () => {
         } );
 
         if ( areAllSelected || areNoneSelected ) {
-            checkBoxes.forEach( checkBox => {
+            for ( const checkBox of checkBoxes ) {
                 checkBox.dispatchEvent( clickEvent );
             } );
         } else {
             // Select all unselected
-            checkBoxes.forEach( checkBox => {
+            for ( const checkBox of checkBoxes ) {
                 if ( !checkBox.checked ) {
                     checkBox.dispatchEvent( clickEvent );
                 }
             } );
         }
-    };
+    },
+
 
     /**
      * Temporary function(?)
@@ -119,7 +117,7 @@ mw.loader.using( 'mediawiki.storage', () => {
      * This is only to prepare the state of the table that eventually will be provided server-side
      * That means adding a leftmost column for the feature without any checkboxes
      */
-    tableChecklist._preloadUI = targetTable => {
+    _preloadUI( targetTable ) {
         let tableId = targetTable.getAttribute( 'id' );
 
         let headerColumn = document.createElement( 'th' );
@@ -137,7 +135,7 @@ mw.loader.using( 'mediawiki.storage', () => {
 
         // Sortable tables have a different DOM structure for headers
         // For non-sortable table, header has to be found first
-        let isSortable = Array.from( targetTable.classList ).includes( 'sortable' );
+        let isSortable = targetTable.classList.contains( 'sortable' );
         if ( !isSortable ) {
             let firstRow = targetTable.querySelector( 'tbody tr:first-of-type' );
             firstRow.prepend( headerColumn );
@@ -152,19 +150,20 @@ mw.loader.using( 'mediawiki.storage', () => {
         }
 
         // Mass selection button gets added before the table unless a class disabling it is present
-        if ( !Array.from( targetTable.classList ).includes( 'nobutton' ) ) {
+        if ( !targetTable.classList.contains( 'nobutton' ) ) {
             targetTable.insertAdjacentElement( 'beforebegin', massSelectButton );
             //targetTable.parentNode.insertBefore( massSelectButton, targetTable.nextSibling ); // after
         }
-    };
+    },
+
 
     /**
      * Create necessary UI – add interactive checkboxes in each row
      */
-    tableChecklist.addUI = targetTable => {
+    addUI( targetTable ) {
         let tableBody = targetTable.querySelector( 'tbody' );
         let tableRows = tableBody.querySelectorAll( 'tr' );
-        let isSortable = Array.from( targetTable.classList ).includes( 'sortable' );
+        let isSortable = targetTable.classList.contains( 'sortable' );
         let tableId = targetTable.getAttribute( 'id' );
         let tableData = tableChecklist.getTableStorage( tableId );
 
@@ -191,7 +190,7 @@ mw.loader.using( 'mediawiki.storage', () => {
             row.prepend( checklistColumn );
 
             // Apply data saved in browser storage to tables found on page
-            if ( tableData !== null && tableData[index] ) {
+            if ( tableData !== null && tableData[ index ] ) {
                 let clickEvent = new MouseEvent( 'click', {
                     view: window,
                     bubbles: true,
@@ -201,16 +200,17 @@ mw.loader.using( 'mediawiki.storage', () => {
                 checklistBox.dispatchEvent( clickEvent );
             }
         } );
-    };
+    },
 
-    tableChecklist.init = pageContent => {
-    	let foundTables = pageContent[0].querySelectorAll( 'table.trackable' );
+
+    init( pageContent ) {
+    	let foundTables = pageContent[ 0 ].querySelectorAll( '[ data-mw-tcp ]' );
 
         if ( !foundTables ) {
             return;
         }
 
-        foundTables.forEach( tableElement => {
+        for ( const tableElement of foundTables ) {
             let tableId = tableElement.getAttribute( 'id' );
 
             // Table has to have a unique identifier
@@ -222,9 +222,10 @@ mw.loader.using( 'mediawiki.storage', () => {
             tableChecklist._preloadUI( tableElement );
             tableChecklist.addUI( tableElement );
         } );
-    };
+    },
+};
 
-    mw.hook( 'wikipage.content' ).add( $content => {
-    	tableChecklist.init( $content );
-    } );
+
+mw.hook( 'wikipage.content' ).add( $content => {
+ 	tableChecklist.init( $content );
 } );
