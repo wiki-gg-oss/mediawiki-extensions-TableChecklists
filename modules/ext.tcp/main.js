@@ -99,7 +99,7 @@ const tableChecklist = {
         let checkStatuses = checkBoxes.map( checkBox => checkBox.checked );
         // Minor optimisation to avoid scanning every single element - search for the first one that contradicts the
         // theory
-        let areAllSelected = !checkStatuses.find( checkedValue => checkedValue === false );
+        let areAllSelected = checkStatuses.find( checkedValue => checkedValue === false ) !== false;
         let areNoneSelected = !checkStatuses.find( checkedValue => checkedValue === true );
 
         let clickEvent = new MouseEvent( 'click', {
