@@ -34,7 +34,7 @@
 				"mediawiki.util"
 			],
 			"packageFiles": [
-				"ext.tcp/main.js"
+				"main.js"
 			]
 		},
 		"ext.tcp.styles": {
