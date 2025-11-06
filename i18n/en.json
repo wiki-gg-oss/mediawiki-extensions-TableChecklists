@@ -1,8 +1,8 @@
 {
     "@metadata": {
         "authors": [
-        	"CREDIT YOURSELF ALWAYS"
+        	"alex4401"
         ]
     },
-    "extwggtemplate-desc": "wiki.gg extension template"
+    "exttcp-desc": "Provides progress tracking in tables."
 }
