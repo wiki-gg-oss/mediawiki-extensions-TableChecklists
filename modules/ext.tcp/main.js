@@ -4,6 +4,8 @@
  * @author alex4401 <alex@wiki.gg>
  */
 
+const WikiId = mw.config.get( 'wgWikiID' );
+
 
 const tableChecklist = {
     /**
@@ -26,10 +28,18 @@ const tableChecklist = {
 
 
     /**
+     * Returns a storage key for a given table ID.
+     */
+    getStorageKey( tableId ) {
+        return `tableChecklist:${WikiId}:${tableId}`;
+    },
+
+
+    /**
      * Get parsed JSON values from localStorage
      */
     getTableStorage( tableId ) {
-        let storageKey = `tableChecklist-${tableId}`;
+        let storageKey = this.getStorageKey( tableId );
         let rawData = mw.storage.get( storageKey );
 
         // No data is saved in storage
@@ -72,7 +82,7 @@ const tableChecklist = {
      * Set stringified JSON data to localStorage with a set expiry time
      */
     setTableStorage( tableId, data ) {
-        let storageKey = 'tableChecklist-' + tableId;
+        let storageKey = this.getStorageKey( tableId );
         let stringifiedData = JSON.stringify( data );
         let storageTTL = 3600 * 24 * 30; // 1 month (in seconds)
 
@@ -101,14 +111,14 @@ const tableChecklist = {
         if ( areAllSelected || areNoneSelected ) {
             for ( const checkBox of checkBoxes ) {
                 checkBox.dispatchEvent( clickEvent );
-            } );
+            }
         } else {
             // Select all unselected
             for ( const checkBox of checkBoxes ) {
                 if ( !checkBox.checked ) {
                     checkBox.dispatchEvent( clickEvent );
                 }
-            } );
+            }
         }
     },
 
@@ -223,7 +233,7 @@ const tableChecklist = {
 
             tableChecklist._preloadUI( tableElement );
             tableChecklist.addUI( tableElement );
-        } );
+        }
     },
 };
 
