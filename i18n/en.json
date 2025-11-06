@@ -4,5 +4,7 @@
         	"alex4401"
         ]
     },
-    "exttcp-desc": "Provides progress tracking in tables."
+    "exttcp-desc": "Provides progress tracking in tables.",
+    "tcp-tickthisrow": "Mark this row as completed/obtained.",
+    "tcp-checkallbutton": "Mark all/none as completed/obtained"
 }

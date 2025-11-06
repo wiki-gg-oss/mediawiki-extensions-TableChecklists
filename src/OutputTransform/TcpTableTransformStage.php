@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\TableChecklists\OutputTransform;
 
+use MediaWiki\Message\Message;
 use MediaWiki\OutputTransform\ContentDOMTransformStage;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
@@ -9,6 +10,12 @@ use Wikimedia\Parsoid\DOM\Document;
 use Wikimedia\Parsoid\Utils\DOMUtils;
 
 class TcpTableTransformStage extends ContentDOMTransformStage {
+	private function msg( string $msg, ...$params ): Message {
+		return wfMessage( $msg, ...$params )
+			// TODO: ->page() is required here but not sure if we ever get a reference
+			->inContentLanguage();
+	}
+
 	public function shouldRun( ParserOutput $po, ?ParserOptions $popts, array $options = [] ): bool {
         $text = $po->getContentHolderText();
 		return str_contains( $text, '</table>' ) && preg_match( '/class="[^"]*\btrackable\b[^"]*"/', $text );
@@ -81,7 +88,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				$checkAllButton->setAttribute( 'disabled', '' );
 				$checkAllButton->setAttribute( 'data-mw-tcp', 'checkAll' );
 				$checkAllButton->setAttribute( 'data-mw-tcp-for', $tableId );
-				$checkAllButton->textContent = '[PH]Check or uncheck all rows in this table';
+				$checkAllButton->textContent = $this->msg( 'tcp-checkallbutton' )->plain();
 				$tableElement->before( $checkAllButton );
 			}
         }

@@ -36,6 +36,9 @@
 			],
 			"packageFiles": [
 				"main.js"
+			],
+			"messages": [
+				"tcp-tickthisrow"
 			]
 		},
 		"ext.tcp.styles": {
