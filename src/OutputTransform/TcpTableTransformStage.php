@@ -22,6 +22,11 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				continue;
             }
 
+			// Require a custom ID on the table
+			if ( empty( $tableElement->getAttribute( 'id' ) ) ) {
+				continue;
+			}
+
             $hasTcp = true;
             $tableElement->setAttribute( 'data-mw-tcp', true );
 
