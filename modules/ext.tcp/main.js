@@ -11,7 +11,7 @@ const tableChecklist = {
     /**
      * Triggered when the checkbox status is changed
      */
-    check( checkBox, parentTable, targetRow, rowIndex ) {
+    check( checkBox, parentTable, targetRow ) {
         const tableId = parentTable.getAttribute( 'id' );
 
         const rowElement = checkBox.parentNode.parentNode;
@@ -169,7 +169,7 @@ const tableChecklist = {
 
             // TODO: optimise by reusing a callback
             checklistBox.addEventListener( 'change', () => {
-                tableChecklist.check( checklistBox, targetTable, row, index );
+                tableChecklist.check( checklistBox, targetTable, row );
             } );
 
             // Apply data saved in browser storage to tables found on page
