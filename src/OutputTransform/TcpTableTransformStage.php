@@ -171,23 +171,13 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			$headingCell = $dom->createElement( 'th' );
 			$headingCell->setAttribute( 'class', 'ext-tcp-checklist-header' );
 			$headingCell->setAttribute( 'data-mw-tcp', 'header' );
-			$headingCellHeight = 0;
-			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
-				if ( !$tableRow->hasChildNodes() ) {
-					continue;
-				}
-
-				if ( $tableRow->firstElementChild?->tagName !== 'th' ) {
+			foreach ( $theadRows as $tableRow ) {
+				if ( $tableRow->hasChildNodes() ) {
+					$tableRow->prepend( $headingCell );
 					break;
 				}
-
-				if ( $headingCellHeight === 0 ) {
-					$tableRow->prepend( $headingCell );
-				}
-
-				$headingCellHeight++;
 			}
-			$headingCell->setAttribute( 'rowspan', (string)$headingCellHeight );
+			$headingCell->setAttribute( 'rowspan', (string)count( $theadRows ) );
 
 			// Add a checkbox to each content row to avoid layout shift
 			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
