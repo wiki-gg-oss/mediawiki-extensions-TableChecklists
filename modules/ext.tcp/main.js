@@ -146,12 +146,6 @@ const tableChecklist = {
 
         // Hydrate checklist inputs
         tableRows.forEach( ( row, index ) => {
-            // For non-sortable tables only (as those don't use `<thead>`)
-            // Assume the first row is the header one and skip it
-            if ( !isSortable && index === 0 ) {
-                return;
-            }
-
             // Check this row has an associated key
             const rowKey = row.getAttribute( 'data-row-key' );
             if ( rowKey === null ) {
