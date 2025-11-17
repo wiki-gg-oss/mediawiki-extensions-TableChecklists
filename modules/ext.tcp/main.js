@@ -12,11 +12,18 @@ const tableChecklist = {
      * Triggered when the checkbox status is changed
      */
     check( checkBox, parentTable, targetRow, rowIndex ) {
-        let tableId = parentTable.getAttribute( 'id' );
-        let checkBoxId = checkBox.getAttribute( 'data-row-id' );
-        let checkBoxState = checkBox.checked;
+        const tableId = parentTable.getAttribute( 'id' );
 
-        tableChecklist.addStorageEntry( tableId, checkBoxId, checkBoxState );
+        const rowElement = checkBox.parentNode.parentNode;
+        // Sanity check - this operation should be a no-op if the checkbox is not correctly placed in a table row
+        if ( rowElement.tagName !== 'TR' ) {
+            return;
+        }
+
+        const rowId = rowElement.getAttribute( 'data-row-key' );
+        const checkBoxState = checkBox.checked;
+
+        tableChecklist.addStorageEntry( tableId, rowId, checkBoxState );
     },
 
 
@@ -145,13 +152,18 @@ const tableChecklist = {
                 return;
             }
 
+            // Check this row has an associated key
+            const rowKey = row.getAttribute( 'data-row-key' );
+            if ( rowKey === null ) {
+                return;
+            }
+
             const checklistColumn = row.firstElementChild;
             if ( !checklistColumn || checklistColumn.getAttribute( 'data-mw-tcp' ) !== 'item' ) {
                 return;
             }
 
             const checklistBox = checklistColumn.firstElementChild;
-            checklistBox.setAttribute( 'data-row-id', index );
             checklistBox.setAttribute( 'title', mw.msg( 'tcp-tickthisrow' ) );
             checklistBox.removeAttribute( 'disabled' );
 
@@ -161,7 +173,7 @@ const tableChecklist = {
             } );
 
             // Apply data saved in browser storage to tables found on page
-            checklistBox.checked = tableData !== null && tableData[ index ];
+            checklistBox.checked = tableData !== null && tableData[ rowKey ];
         } );
     },
 
