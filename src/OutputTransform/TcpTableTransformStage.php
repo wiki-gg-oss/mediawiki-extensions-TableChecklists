@@ -35,6 +35,38 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				continue;
 			}
 
+			// Check if all requirements are met
+			$errorMsg = null;
+			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
+				if ( !$tableRow->hasChildNodes() ) {
+					continue;
+				}
+
+				// Ensure the first child is a table cell
+				if ( !in_array( $tableRow->firstElementChild?->tagName, [ 'th', 'td' ], true ) ) {
+					$errorMsg = 'tcp-error-badtablestructure';
+					break;
+				}
+
+				// Ensure there's no rowspan
+				$child = $tableRow->firstElementChild;
+				while ( $child ) {
+					if ( ( $child->getAttribute( 'rowspan' ) ?? 1 ) !== 1 ) {
+						$errorMsg = 'tcp-error-rowspan';
+						break;
+					}
+					$child = $child->nextElementSibling;
+				}
+			}
+			if ( $errorMsg ) {
+				$errorElement = $dom->createElement( 'span' );
+				$errorElement->setAttribute( 'class', 'error' );
+				$errorElement->textContent = $this->msg( 'tcp-error-wrapper', $this->msg( $errorMsg )->plain() )
+					->plain();
+				$tableElement->before( $errorElement );
+				continue;
+			}
+
             $hasTcp = true;
             $tableElement->setAttribute( 'data-mw-tcp', 'root' );
 

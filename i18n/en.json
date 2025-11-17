@@ -6,5 +6,8 @@
     },
     "exttcp-desc": "Provides progress tracking in tables.",
     "tcp-tickthisrow": "Mark this row as completed/obtained.",
-    "tcp-checkallbutton": "Mark all/none as completed/obtained"
+    "tcp-checkallbutton": "Mark all/none as completed/obtained",
+    "tcp-error-wrapper": "Table checklist error: $1",
+    "tcp-error-badtablestructure": "Found an invalid (non-cell) element inside one of the table rows.",
+    "tcp-error-rowspan": "One of the rows has a cell with a rowspan attribute - this is not supported."
 }
