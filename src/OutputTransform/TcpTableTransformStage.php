@@ -98,9 +98,11 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				// Ensure there's no rowspan
 				$child = $tableRow->firstElementChild;
 				while ( $child ) {
-					if ( !in_array( $child->getAttribute( 'rowspan' ), [ '', '1' ], true ) ) {
-						$errorMsg = 'tcp-error-rowspan';
-						break;
+					if ( $child->tagName === 'td' ) {
+						if ( !in_array( $child->getAttribute( 'rowspan' ), [ '', '1' ], true ) ) {
+							$errorMsg = 'tcp-error-rowspan';
+							break;
+						}
 					}
 					$child = $child->nextElementSibling;
 				}
