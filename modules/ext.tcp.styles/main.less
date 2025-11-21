@@ -56,6 +56,8 @@
 	border: 2px solid var( --tcp-checkbox-border-color );
 	border-radius: 3px;
 	background-color: var( --tcp-checkbox-background-color );
+	transition-property: background-color, border-color;
+	transition-duration: .2s;
 	appearance: none;
 
 	&:hover {
@@ -85,7 +87,11 @@
 	}
 }
 
-td[ data-mw-tcp="item" ]:has( > input:checked ) {
-    background: var( --tcp-checkbox-cell-background-color );
+td:first-child[ data-mw-tcp="item" ] {
+	transition: background .2s;
+
+	&:has( > input:checked ) {
+	    background: var( --tcp-checkbox-cell-background-color );
+	}
 }
 
