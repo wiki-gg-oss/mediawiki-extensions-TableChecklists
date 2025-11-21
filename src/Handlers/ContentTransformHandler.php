@@ -20,7 +20,7 @@ class ContentTransformHandler implements
         ParserOutput $parserOutput,
         array &$otStages
     ): void {
-        if ( !( $content instanceof WikitextContent ) ) {
+        if ( !( $content instanceof WikitextContent ) || !$parserOutput->hasText() ) {
             return;
         }
 
