@@ -2,11 +2,48 @@
 @import 'mediawiki.mixins.less';
 
 :root {
-	--tcp-checkbox-border-color: rgba( 205, 238, 216, 0.57 );
-	--tcp-checkbox-background-color: rgba( 25, 159, 70, 0.15 );
-	--tcp-checkbox-border-color--checked: #99e1b1;
-	--tcp-checkbox-background-color--checked: #0c742f;
-	--tcp-selected-row-background-color: #0c742f;
+	--tcp-checkbox-cell-background-color: color-mix( in srgb, var( --color-success, #0c742f ) 75%, var( --background-color-base, #fff ));
+	--tcp-checkbox-border-color: color-mix( in srgb, var( --color-success, #0c742f ) 75%, var( --background-color-inverted, #000 ));
+	--tcp-checkbox-border-color--hover: color-mix( in srgb, var( --tcp-checkbox-border-color ) 65%, var( --tcp-checkbox-border-color--checked ));
+	--tcp-checkbox-border-color--active: color-mix( in srgb, var(--color-success, #2cb491) 20%, var( --tcp-checkbox-border-color));
+	--tcp-checkbox-border-color--checked: color-mix( in srgb, var( --color-inverted-fixed, #fff ) 70%, var( --tcp-checkbox-background-color--checked ));
+	--tcp-checkbox-border-color--checked--hover: color-mix(in srgb, var( --tcp-checkbox-border-color--checked ) 10%, var( --tcp-checkbox-border-color ));
+	--tcp-checkbox-background-color: transparent /*color-mix( in srgb, var( --color-success, #0c742f ), var( --background-color-base, #fff ))*/;
+	--tcp-checkbox-background-color--hover: color-mix( in srgb,var(--tcp-checkbox-background-color ) 65%, var( --tcp-checkbox-background-color--checked ));
+	--tcp-checkbox-background-color--active: var( --tcp-checkbox-background-color--hover );
+	--tcp-checkbox-background-color--checked: color-mix( in srgb, var( --color-success, #0c742f ) 90%, var( --background-color-base, #fff ));
+	--tcp-checkbox-background-color--checked--hover: color-mix(in srgb,var(--tcp-checkbox-background-color--checked) 10%, var( --tcp-checkbox-background-color ));
+	--tcp-checkbox-icon-color: var( --color-inverted-fixed, #fff );
+}
+
+/* FALLBACKS FOR BROWSERS WITHOUT COLOR-MIX SUPPORT */
+@supports not ( color: color-mix( in srgb, #000, transparent ) ) {
+	:root {
+		--tcp-checkbox-cell-background-color: var( --background-color-success-subtle, #0c742f );
+		--tcp-checkbox-border-color: var( --color-base, rgba( 205, 238, 216, 0.57 ));
+		--tcp-checkbox-border-color--hover: var( --color-base--hover, #404244 );
+		--tcp-checkbox-border-color--active var( --color-success, #2cb491 );
+		--tcp-checkbox-border-color--checked: var( --color-inverted-fixed, #99e1b1 );
+		--tcp-checkbox-border-color--checked--hover: var( --color-base, rgba( 205, 238, 216, 0.57 ));
+		--tcp-checkbox-background-color: var( --color-success, rgba( 25, 159, 70, 0.15 ));
+		--tcp-checkbox-background-color--hover: var( --background-color-success-subtle, #dff2eb ));
+		--tcp-checkbox-background-color--checked: var( --color-success, #0c742f );
+		--tcp-checkbox-background-color--checked--hover: var( --background-color-success-subtle, #dff2eb ));
+	}
+}
+
+/* Make use of relative hsl for browsers that support it */
+@supports (color: hsl(from white h s l)) {
+	:root {
+/* 		--tcp-checkbox-border-color--checked: hsl(
+			from var( --tcp-checkbox-background-color--checked )
+			h calc(s * .5) calc( l * 2 )
+		); */
+		--tcp-checkbox-icon-color: hsl(
+			from var( --tcp-checkbox-background-color--checked )
+			h calc(s * .25) calc(l * 3)
+		);
+	}
 }
 
 [ data-mw-tcp="item" ] > input {
@@ -22,10 +59,8 @@
 	appearance: none;
 
 	&:hover {
-		border-color: color-mix( in srgb, var( --tcp-checkbox-border-color ),
-			var( --tcp-checkbox-border-color--checked ) 35% );
-		background-color: color-mix( in srgb, var( --tcp-checkbox-background-color ),
-			var( --tcp-checkbox-background-color--checked ) 35% );
+		border-color: var( --tcp-checkbox-border-color--hover );
+		background-color: var( --tcp-checkbox-background-color--hover );
 	}
 
 	&:checked {
@@ -35,19 +70,22 @@
 		&::before {
 			content: '';
 			display: block;
-			.cdx-mixin-css-icon( @cdx-icon-check, @param-fill-color: #fff, @param-size-icon: 1.25em );
+			.cdx-mixin-css-icon( @cdx-icon-check, @param-fill-color: var( --tcp-checkbox-icon-color ), @param-size-icon: 1.25em );
 		}
 
 		&:hover {
-			border-color: color-mix( in srgb, var( --tcp-checkbox-border-color--checked ),
-				var( --tcp-checkbox-border-color ) 90% );
-			background-color: color-mix( in srgb, var( --tcp-checkbox-background-color--checked ),
-				var( --tcp-checkbox-background-color ) 90% );
+			border-color: var( --tcp-checkbox-border-color--checked--hover );
+			background-color: var( --tcp-checkbox-background-color--checked--hover );
+		}
+
+		&:active {
+			border-color: var( --tcp-checkbox-border-color--active );
+			background-color: var( --tcp-checkbox-background-color--active );
 		}
 	}
 }
 
 td[ data-mw-tcp="item" ]:has( > input:checked ) {
-    background: var( --tcp-selected-row-background-color );
+    background: var( --tcp-checkbox-cell-background-color );
 }
 
