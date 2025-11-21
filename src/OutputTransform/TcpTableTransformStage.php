@@ -96,10 +96,13 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			$keyColumnIndices = [ 0 ];
 		}
 
-		// Check if all requirements are met
+		// Check if the thead exists
+		if ( empty( $theadRows ) ) {
+			return $this->error( $dom, $tableElement, 'tcp-error-nothead' );
+		}
+
+		// Check if all row-level requirements are met
 		$errorMsg = null;
-		// TODO: check if thead is present
-		// TODO: check for key overlap
 		foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
 			if ( !$tableRow->hasChildNodes() ) {
 				continue;
