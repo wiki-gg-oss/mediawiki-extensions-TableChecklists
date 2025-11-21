@@ -8,6 +8,7 @@
     "tcp-tickthisrow": "Mark this row as completed/obtained.",
     "tcp-checkallbutton": "Mark all/none as completed/obtained",
     "tcp-error-wrapper": "Table checklist error: $1",
+    "tcp-error-noid": "The table must have an ID set.",
     "tcp-error-badtablestructure": "Found an invalid (non-cell) element inside one of the table rows.",
     "tcp-error-rowspan": "One of the rows has a cell with a rowspan attribute - this is not supported."
 }
