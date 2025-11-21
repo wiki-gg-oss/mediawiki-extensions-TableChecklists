@@ -203,7 +203,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			}
 
 			// Add a check-all button
-			if ( !DOMUtils::hasClass( $tableElement, 'trackable--no-button' ) ) {
+			/*if ( !DOMUtils::hasClass( $tableElement, 'trackable--no-button' ) ) {
 				$checkAllButton = $dom->createElement( 'button' );
 				$checkAllButton->setAttribute( 'type', 'button' );
 				$checkAllButton->setAttribute( 'disabled', '' );
@@ -211,7 +211,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				$checkAllButton->setAttribute( 'data-mw-tcp-for', $tableId );
 				$checkAllButton->textContent = $this->msg( 'tcp-checkallbutton' )->plain();
 				$tableElement->before( $checkAllButton );
-			}
+			}*/
         }
 
         if ( $hasTcp ) {

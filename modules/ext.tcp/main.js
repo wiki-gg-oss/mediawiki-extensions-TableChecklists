@@ -134,13 +134,13 @@ const tableChecklist = {
         let tableData = tableChecklist.getTableStorage( tableId );
 
         // Hydrate check-all button
-        const massSelectButton = targetTable.previousElementSibling;
+        /*const massSelectButton = targetTable.previousElementSibling;
         if ( massSelectButton && massSelectButton.getAttribute( 'data-mw-tcp' ) === 'checkAll' ) {
             massSelectButton.addEventListener( 'click', () => {
                 tableChecklist.massSelect( targetTable );
             } );
             massSelectButton.removeAttribute( 'disabled' );
-        }
+        }*/
 
         // Hydrate table header
 
