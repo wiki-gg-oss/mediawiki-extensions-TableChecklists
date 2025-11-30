@@ -194,6 +194,19 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			$tableRow->setAttribute( 'data-row-key', $skey );
 		}
 
+		// Confirm all keys are unique
+		$uniqueKeyMap = [];
+		foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
+			if ( $tableRow->hasAttribute( 'data-row-key' ) ) {
+				$rowKey = $tableRow->getAttribute( 'data-row-key' );
+				if ( array_key_exists( $rowKey, $uniqueKeyMap ) ) {
+					return $this->error( $po, $dom, $tableElement, 'tcp-error-nonuniquekeys' );
+				}
+				$uniqueKeyMap[$rowKey] = true;
+			}
+		}
+		unset( $uniqueKeyMap );
+
         $tableElement->setAttribute( 'data-mw-tcp', 'root' );
 
 		// Add a new heading cell to the first heading row

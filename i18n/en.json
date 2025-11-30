@@ -12,5 +12,6 @@
     "tcp-error-nothead": "A table header with at least one column is required.",
     "tcp-error-badtablestructure": "Found an invalid (non-cell) element inside one of the table rows.",
     "tcp-error-rowspan": "One of the rows has a cell with a rowspan attribute - this is not supported.",
+    "tcp-error-nonuniquekeys": "Duplicate row keys are disallowed.",
     "tcp-error-tracking-category": "Pages with table checklist errors"
 }
