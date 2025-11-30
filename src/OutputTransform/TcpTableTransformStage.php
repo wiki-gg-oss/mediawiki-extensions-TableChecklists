@@ -104,11 +104,8 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 
 			$theadRows[] = $tableRow;
 		}
-
-		// Default to the first column acting as a stable key source
-		if ( empty( $keyColumnIndices ) ) {
-			$keyColumnIndices = [ 0 ];
-		}
+		// WE'RE NOT ACTUALLY DONE SELECTING POTENTIAL KEY COLUMNS, but it's better we do some sanity checks before
+		// continuing.
 
 		// Check if the thead exists
 		if ( empty( $theadRows ) ) {
@@ -144,17 +141,57 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			return $this->error( $po, $dom, $tableElement, $errorMsg );
 		}
 
+		// If we haven't found explicit key component columns, let's determine them on our own
+		if ( empty( $keyColumnIndices ) ) {
+			$keyColumnIndices = [ 0 ];
+
+			// Scan first few rows to determine if the first column is a sufficient potential key or not. Think, rows
+			// starting with an image cell (game DLCs or boss icon) then a name cell.
+			//
+			// Essentially, what we do here is take the first N columns, with N initially defined as 1 and incrementing
+			// whenever an empty cell is found. We ignore colspan in this scan for simplicity.
+			$rowCounter = 0;
+			$rowLimit = 5;
+			$maxCellIndex = 2;
+			foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
+				if (
+					!$tableRow->hasChildNodes()
+					|| $tableRow->firstElementChild->tagName !== 'td'
+					|| $tableRow->hasAttribute( 'data-row-key' )
+				) {
+					continue;
+				}
+
+				$child = $tableRow->firstElementChild;
+				$childIndex = 0;
+				while ( $child && $childIndex++ < $maxCellIndex ) {
+					$colspan = intval( $child->getAttribute( 'colspan' ) );
+					if ( $colspan >= 2 ) {
+						break;
+					}
+
+					if ( !empty( trim( $child->textContent ) ) ) {
+						if ( !in_array( $childIndex - 1, $keyColumnIndices, true ) ) {
+							$keyColumnIndices[] = $childIndex - 1;
+						}
+						break;
+					}
+					$child = $child->nextElementSibling;
+				}
+
+				if ( ++$rowCounter >= $rowLimit ) {
+					break;
+				}
+			}
+		}
+
 		// Compute stable row keys
 		foreach ( $tableElement->getElementsByTagName( 'tr' ) as $tableRow ) {
-			if ( !$tableRow->hasChildNodes() ) {
-				continue;
-			}
-
-			if ( $tableRow->firstElementChild->tagName !== 'td' ) {
-				continue;
-			}
-
-			if ( $tableRow->hasAttribute( 'data-row-key' ) ) {
+			if ( 
+				!$tableRow->hasChildNodes()
+				|| $tableRow->firstElementChild->tagName !== 'td'
+				|| $tableRow->hasAttribute( 'data-row-key' )
+			) {
 				continue;
 			}
 
