@@ -150,6 +150,10 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				continue;
 			}
 
+			if ( $tableRow->firstElementChild->tagName !== 'td' ) {
+				continue;
+			}
+
 			if ( $tableRow->hasAttribute( 'data-row-key' ) ) {
 				continue;
 			}
