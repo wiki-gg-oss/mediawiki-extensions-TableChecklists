@@ -3,17 +3,29 @@
 namespace MediaWiki\Extension\TableChecklists\OutputTransform;
 
 use DOMElement;
+use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Message\Message;
 use MediaWiki\OutputTransform\ContentDOMTransformStage;
+use MediaWiki\Page\PageReference;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
+use Psr\Log\LoggerInterface;
 use Wikimedia\Parsoid\DOM\Document;
 use Wikimedia\Parsoid\Utils\DOMUtils;
 
 class TcpTableTransformStage extends ContentDOMTransformStage {
+
+	public function __construct(
+		ServiceOptions $options,
+		LoggerInterface $logger,
+		private readonly PageReference $title
+	) {
+		parent::__construct( $options, $logger );
+	}
+
 	private function msg( string $msg, ...$params ): Message {
 		return wfMessage( $msg, ...$params )
-			// TODO: ->page() is required here but not sure if we ever get a reference
+			->page( $this->title )
 			->inContentLanguage();
 	}
 

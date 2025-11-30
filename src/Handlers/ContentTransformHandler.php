@@ -28,6 +28,9 @@ class ContentTransformHandler implements
 		if ( str_contains( $text, '</table>' ) && preg_match( '/class="[^"]*\btrackable\b[^"]*"/', $text ) ) {
             $otStages[] = [
                 'class' => TcpTableTransformStage::class,
+                'args' => [
+                    $title,
+                ],
             ];
         }
     }
