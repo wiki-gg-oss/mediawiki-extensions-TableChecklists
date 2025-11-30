@@ -184,11 +184,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 
 		// Add a new heading cell to the first heading row
 		$headingCell = $dom->createElement( 'th' );
-		if ( DOMUtils::hasClass( $tableElement, 'sortable' ) ) {
-			$headingCell->setAttribute( 'class', 'ext-tcp-checklist-header unsortable' );
-		} else {
-			$headingCell->setAttribute( 'class', 'ext-tcp-checklist-header' );
-		}
+		$headingCell->setAttribute( 'class', 'ext-tcp-checklist-header' );
 		$headingCell->setAttribute( 'data-mw-tcp', 'header' );
 		foreach ( $theadRows as $tableRow ) {
 			if ( $tableRow->hasChildNodes() ) {
