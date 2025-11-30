@@ -3,6 +3,7 @@
 namespace MediaWiki\Extension\TableChecklists\OutputTransform;
 
 use DOMElement;
+use MediaWiki\Category\TrackingCategories;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Message\Message;
 use MediaWiki\OutputTransform\ContentDOMTransformStage;
@@ -18,14 +19,15 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 	public function __construct(
 		ServiceOptions $options,
 		LoggerInterface $logger,
-		private readonly PageReference $title
+		private readonly TrackingCategories $trackingCategories,
+		private readonly PageReference $page
 	) {
 		parent::__construct( $options, $logger );
 	}
 
 	private function msg( string $msg, ...$params ): Message {
 		return wfMessage( $msg, ...$params )
-			->page( $this->title )
+			->page( $this->page )
 			->inContentLanguage();
 	}
 
@@ -45,11 +47,11 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			// Require a custom ID on the table
 			$tableId = $tableElement->getAttribute( 'id' );
 			if ( empty( $tableId ) ) {
-				$this->error( $dom, $tableElement, 'tcp-error-noid' );
+				$this->error( $po, $dom, $tableElement, 'tcp-error-noid' );
 				continue;
 			}
 
-			if ( $this->transformTable( $dom, $tableElement ) ) {
+			if ( $this->transformTable( $dom, $tableElement, $po ) ) {
 				$hasTcp = true;
 			}
 		}
@@ -62,7 +64,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 		return $dom;
 	}
 
-	private function transformTable( Document $dom, DOMElement $tableElement ): bool {
+	private function transformTable( Document $dom, DOMElement $tableElement, ParserOutput $po ): bool {
 		// Scan for thead rows
 		$theadRows = [];
 		$keyColumnIndices = [];
@@ -110,7 +112,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 
 		// Check if the thead exists
 		if ( empty( $theadRows ) ) {
-			return $this->error( $dom, $tableElement, 'tcp-error-nothead' );
+			return $this->error( $po, $dom, $tableElement, 'tcp-error-nothead' );
 		}
 
 		// Check if all row-level requirements are met
@@ -139,7 +141,7 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 			}
 		}
 		if ( $errorMsg ) {
-			return $this->error( $dom, $tableElement, $errorMsg );
+			return $this->error( $po, $dom, $tableElement, $errorMsg );
 		}
 
 		// Compute stable row keys
@@ -241,12 +243,14 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 		return true;
 	}
 
-	private function error( Document $dom, DOMElement $tableElement, string $msg ): bool {
+	private function error( ParserOutput $po, Document $dom, DOMElement $tableElement, string $msg ): bool {
 		$errorElement = $dom->createElement( 'span' );
 		$errorElement->setAttribute( 'class', 'error' );
 		$errorElement->textContent = $this->msg( 'tcp-error-wrapper', $this->msg( $msg )->plain() )
 			->plain();
 		$tableElement->before( $errorElement );
+		$this->trackingCategories->addTrackingCategory( $po, 'tcp-error-tracking-category',
+			$this->page );
 		return false;
 	}
 }

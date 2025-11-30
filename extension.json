@@ -21,6 +21,9 @@
 			"i18n"
 		]
 	},
+	"TrackingCategories": [
+		"tcp-error-tracking-category"
+	],
 	"ResourceFileModulePaths": {
 		"localBasePath": "modules",
 		"remoteExtPath": "TableChecklists/modules"
