@@ -223,8 +223,10 @@ class TcpTableTransformStage extends ContentDOMTransformStage {
 				// Extract as a component
 				if ( $isKeySource ) {
 					$cellValue = $child->textContent;
+					// TODO: really need to (1) ignore <style>, <script>, <noscript> (2) use alt for images
 					$cellValue = preg_replace( "/\s+/", '', $cellValue );
 					$cellValue = mb_strtolower( $cellValue );
+					$cellValue = mb_substr( $cellValue, 0, 70 );
 					$keyComponents[] = $cellValue;
 				}
 
