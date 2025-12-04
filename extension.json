@@ -58,17 +58,18 @@
 	},
 	"HookHandlers": {
 		"contentTransform": {
-			"class": "MediaWiki\\Extension\\TableChecklists\\Handlers\\ContentTransformHandler"
+			"class": "MediaWiki\\Extension\\TableChecklists\\Handlers\\ContentTransformHandler",
+			"services": [
+				"MainConfig",
+				"ObjectFactory",
+				"ParserFactory"
+			]
 		}
 	},
 	"Hooks": {
-		"WggContentParserOutputHtmlTransform": "contentTransform"
+		"WggContentParserOutputHtmlTransform": "contentTransform",
+		"ContentAlterParserOutput": "contentTransform"
 	},
 	"config_prefix": "wgTcp",
-	"config": {
-		"WggUseOptimisedSsrPath": {
-			"value": true
-		}
-	},
 	"manifest_version": 2
 }
