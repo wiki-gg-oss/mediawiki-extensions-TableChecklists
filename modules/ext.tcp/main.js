@@ -8,11 +8,24 @@ const WikiId = mw.config.get( 'wgWikiID' );
 
 
 const tableChecklist = {
+    setUiCheckboxState( targetTable, checkbox, value ) {
+        const
+            isSortable = targetTable.classList.contains( 'sortable' ),
+            cellElement = checkbox.parentNode;
+        checkbox.checked = value;
+        if ( isSortable ) {
+            $( cellElement ).data( 'sortValue', value ? '1' : '0' );
+        }
+    },
+
+    
     /**
      * Triggered when the checkbox status is changed
      */
     check( checkBox, parentTable, targetRow ) {
-        const tableId = parentTable.getAttribute( 'id' );
+        const
+            tableId = parentTable.getAttribute( 'id' ),
+            checkBoxState = checkBox.checked;
 
         const rowElement = checkBox.parentNode.parentNode;
         // Sanity check - this operation should be a no-op if the checkbox is not correctly placed in a table row
@@ -21,9 +34,10 @@ const tableChecklist = {
         }
 
         const rowId = rowElement.getAttribute( 'data-row-key' );
-        const checkBoxState = checkBox.checked;
-
         tableChecklist.addStorageEntry( tableId, rowId, checkBoxState );
+
+        // Sync jquery.tablesorter sort keys if needed
+        this.setUiCheckboxState( parentTable, checkBox, checkBoxState );
     },
 
 
@@ -167,7 +181,7 @@ const tableChecklist = {
             } );
 
             // Apply data saved in browser storage to tables found on page
-            checklistBox.checked = tableData !== null && tableData[ rowKey ];
+            tableChecklist.setUiCheckboxState( targetTable, checklistBox, tableData !== null && tableData[ rowKey ] );
         } );
     },
 
