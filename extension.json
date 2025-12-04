@@ -6,9 +6,9 @@
 		"Rail01",
 		"alex4401 <alex@wiki.gg>"
 	],
-	"url": "https://wiki.gg",
+	"url": "https://github.com/wiki-gg-oss/mediawiki-extensions-TableChecklists",
 	"descriptionmsg": "exttcp-desc",
-	"license-name": "Proprietary",
+	"license-name": "GPL-3.0-or-later",
 	"type": "parserhook",
 	"requires": {
 		"MediaWiki": ">= 1.43.0",
